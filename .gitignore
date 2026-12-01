@@ -1,0 +1,28 @@
+# Environment files
+.env
+.env.*
+!.env.example
+apps/*/.env
+apps/*/.env.*
+!apps/*/.env.example
+
+# Dependencies & build artifacts
+**/vendor/
+**/node_modules/
+**/dist/
+**/public/build/
+**/storage/logs/*.log
+**/storage/framework/cache/*
+**/storage/framework/sessions/*
+**/storage/framework/views/*
+apps/api/bootstrap/cache/*.php
+
+# Docker local data
+docker/data/
+
+# IDE & OS
+.DS_Store
+.idea/
+.vscode/
+*.log
+.phpunit.result.cache
