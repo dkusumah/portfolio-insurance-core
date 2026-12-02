@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Client Application URL
+    |--------------------------------------------------------------------------
+    |
+    | Absolute base URL of the browser-facing SPA (apps/app). This service is
+    | a headless JSON API, so any request for the API host root is redirected
+    | here instead of rendering a server-side page of its own.
+    |
+    */
+
+    'frontend_url' => (string) env('FRONTEND_URL', 'http://localhost:8090'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

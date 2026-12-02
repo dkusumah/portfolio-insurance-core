@@ -85,6 +85,28 @@ flowchart LR
 
 ---
 
+## API Surface
+
+The Laravel service is a **headless JSON API**: only `/api/v1/*` (plus the `/up`
+health probe) answers directly, while every browser-facing screen belongs to the
+two Vue SPAs.
+
+| Request | Response |
+| --- | --- |
+| `GET /` on the API host | `302` → `{FRONTEND_URL}/login` (client login screen) |
+| `GET /api/v1/health` | `200` JSON health payload |
+| `GET /api/v1/<resource>` | JSON API response |
+
+Visiting the API host root therefore lands on the client login page instead of a
+framework page. The redirect target comes from `FRONTEND_URL`, which is read from
+`apps/api/.env` (mirrored there from `./.env` by `deploy.sh`) and defaults to
+`http://localhost:8090`; set `FRONTEND_URL=https://arx.kusumah.my.id` in
+production. The route is registered in `apps/api/bootstrap/app.php` outside the
+`web` middleware group, so it keeps redirecting even when the database or session
+store is unavailable.
+
+---
+
 ## One-Command Deployment (`deploy.sh`)
 
 `deploy.sh` wraps the whole Docker Compose deployment into a single idempotent
@@ -113,11 +135,11 @@ caches, then verifies every public endpoint before printing the access URLs.
 | `--api-url <url>` | Rebuild both SPAs with `VITE_API_BASE_URL=<url>` (e.g. a public API host) |
 | `--volumes` | Only with `down`: removes the `rx-pg-data` and `api-vendor` volumes |
 
-Ports, database credentials and the readiness timeout are read from `./.env`
-(`APP_PORT`, `ADMIN_PORT`, `API_PORT`, `POSTGRES_*`); override per-run with e.g.
-`DEPLOY_TIMEOUT=300 ./deploy.sh` on a slow CI runner. The script exits non-zero
-if a container, migration or endpoint check fails, so it can be used directly as
-a CI/CD deployment step.
+Ports, database credentials, `FRONTEND_URL` and the readiness timeout are read
+from `./.env` (`APP_PORT`, `ADMIN_PORT`, `API_PORT`, `POSTGRES_*`,
+`FRONTEND_URL`); override per-run with e.g. `DEPLOY_TIMEOUT=300 ./deploy.sh` on a
+slow CI runner. The script exits non-zero if a container, migration or endpoint
+check fails, so it can be used directly as a CI/CD deployment step.
 
 ---
 

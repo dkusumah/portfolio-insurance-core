@@ -82,8 +82,11 @@ ${C_BOLD}Options${C_RESET}
   -h, --help              Show this message
 
 ${C_BOLD}Environment${C_RESET}
-  Ports, database credentials and DEPLOY_TIMEOUT are read from ./.env
-  (${C_DIM}APP_PORT=8090 ADMIN_PORT=8091 API_PORT=8092${C_RESET}).
+  Ports, database credentials, FRONTEND_URL and DEPLOY_TIMEOUT are read from
+  ./.env (${C_DIM}APP_PORT=8090 ADMIN_PORT=8091 API_PORT=8092${C_RESET}).
+  FRONTEND_URL is the public client SPA URL the API host root redirects to
+  (${C_DIM}https://arx.kusumah.my.id${C_RESET} by default) and is mirrored into
+  apps/api/.env on every run.
 
 ${C_BOLD}Examples${C_RESET}
   ./${SCRIPT_NAME}                                  # routine redeploy
@@ -169,6 +172,18 @@ ensure_file() {
   fi
 }
 
+# Append KEY=value to an env file only when the key is absent, so deployments
+# created before a new setting existed still pick up a sane default.
+ensure_env_key() {
+  local file="$1" key="$2" value="$3"
+  [ -f "$file" ] || fail "missing $(display_path "$file")"
+  if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$file"; then
+    return 0
+  fi
+  printf '%s=%s\n' "$key" "$value" >>"$file"
+  ok "added ${key}=${value} to $(display_path "$file")"
+}
+
 # Read a single KEY=VALUE entry from an env file without sourcing it (sourcing
 # would expand `$` and break on characters commonly used in passwords).
 env_value() {
@@ -197,10 +212,17 @@ bootstrap_env_files() {
   POSTGRES_DB="$(env_value POSTGRES_DB riskexchange)"
   POSTGRES_USER="$(env_value POSTGRES_USER rx_user)"
   API_BASE_URL="${API_BASE_URL:-$(env_value VITE_API_BASE_URL https://arx-api.kusumah.my.id/api/v1)}"
+  FRONTEND_URL="${FRONTEND_URL:-$(env_value FRONTEND_URL https://arx.kusumah.my.id)}"
   DEPLOY_TIMEOUT="${DEPLOY_TIMEOUT:-$(env_value DEPLOY_TIMEOUT 180)}"
+
+  # The API host root (/) redirects browsers to ${FRONTEND_URL}/login, so the
+  # value has to be present in apps/api/.env — including on hosts that were
+  # deployed before the setting was introduced.
+  ensure_env_key "$ROOT_DIR/apps/api/.env" FRONTEND_URL "$FRONTEND_URL"
 
   ok "ports — client ${APP_PORT}, admin ${ADMIN_PORT}, api ${API_PORT}"
   ok "database — ${POSTGRES_USER}@${POSTGRES_DB}"
+  ok "api root redirects to — ${FRONTEND_URL%/}/login"
 }
 
 
