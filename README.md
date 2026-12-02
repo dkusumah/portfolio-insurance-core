@@ -85,6 +85,42 @@ flowchart LR
 
 ---
 
+## One-Command Deployment (`deploy.sh`)
+
+`deploy.sh` wraps the whole Docker Compose deployment into a single idempotent
+runner. It bootstraps the missing `.env` files, builds the API + both SPA images,
+starts the stack, waits for PostgreSQL and PHP-FPM, generates `APP_KEY`, runs
+migrations (seeding the demo data on a brand-new database), warms the Laravel
+caches, then verifies every public endpoint before printing the access URLs.
+
+```bash
+./deploy.sh                     # build, start, migrate, verify (safe to re-run)
+./deploy.sh --no-build          # restart the existing images without rebuilding
+./deploy.sh --fresh             # DESTRUCTIVE: migrate:fresh --seed (resets demo data)
+./deploy.sh --seed              # run the seeder after migrating
+./deploy.sh status              # container state + endpoint health
+./deploy.sh logs api            # follow container logs (api, app, admin, gateway, ...)
+./deploy.sh down                # stop the stack
+./deploy.sh down --volumes      # stop the stack and delete the database volume
+```
+
+| Flag | Effect |
+| --- | --- |
+| `--build` / `--no-build` | Rebuild the images (default) or reuse the ones on the host |
+| `--seed` | Run `php artisan db:seed` after migrating |
+| `--fresh` | Run `php artisan migrate:fresh --seed` (drops all data) |
+| `--no-optimize` | Skip Artisan's config/route/view caching step |
+| `--api-url <url>` | Rebuild both SPAs with `VITE_API_BASE_URL=<url>` (e.g. a public API host) |
+| `--volumes` | Only with `down`: removes the `rx-pg-data` and `api-vendor` volumes |
+
+Ports, database credentials and the readiness timeout are read from `./.env`
+(`APP_PORT`, `ADMIN_PORT`, `API_PORT`, `POSTGRES_*`); override per-run with e.g.
+`DEPLOY_TIMEOUT=300 ./deploy.sh` on a slow CI runner. The script exits non-zero
+if a container, migration or endpoint check fails, so it can be used directly as
+a CI/CD deployment step.
+
+---
+
 ## Demo Credentials
 
 Both login pages include one-click demo fill buttons, or you can sign in manually:
