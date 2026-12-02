@@ -196,6 +196,7 @@ bootstrap_env_files() {
   API_PORT="$(env_value API_PORT 8092)"
   POSTGRES_DB="$(env_value POSTGRES_DB riskexchange)"
   POSTGRES_USER="$(env_value POSTGRES_USER rx_user)"
+  API_BASE_URL="${API_BASE_URL:-$(env_value VITE_API_BASE_URL https://api.arx.kusumah.my.id/api/v1)}"
   DEPLOY_TIMEOUT="${DEPLOY_TIMEOUT:-$(env_value DEPLOY_TIMEOUT 180)}"
 
   ok "ports — client ${APP_PORT}, admin ${ADMIN_PORT}, api ${API_PORT}"
@@ -303,6 +304,8 @@ start_stack() {
 
 prepare_application() {
   step "Bootstrapping the Laravel application"
+
+  compose_run exec -T api chmod -R 777 /var/www/api/storage /var/www/api/bootstrap/cache || true
 
   if app_key_is_set; then
     ok "APP_KEY already present"
