@@ -13,6 +13,21 @@
               </div>
             </div>
             <div class="block-content p-4">
+              <div
+                class="alert alert-warning d-flex align-items-start gap-2 py-2 px-3 mb-3 fs-xs"
+                role="note"
+              >
+                <i class="fa fa-circle-info mt-1 flex-shrink-0"></i>
+                <div>
+                  <div class="fw-bold mb-1">Portfolio Disclaimer</div>
+                  <div>
+                    This application is a simplified replica of the <strong>ARX Platform</strong>,
+                    re-implemented and deployed <strong>strictly for personal portfolio and demonstration purposes only</strong>.
+                    It is non-commercial, uses synthetic sample data, and is not affiliated with or endorsed by the official ARX Platform.
+                  </div>
+                </div>
+              </div>
+
               <div v-if="errorMsg" class="alert alert-danger py-2 fs-sm">{{ errorMsg }}</div>
 
               <form @submit.prevent="submit">
